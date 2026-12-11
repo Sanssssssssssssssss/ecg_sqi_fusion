@@ -52,6 +52,7 @@ nav:
       - Executive Summary: executive_summary.md
       - Tests and CI: tests_ci.md
       - AI Tool Use: ai_use.md
+      - Project Archive and Recovery: project_archive.md
   - Archive:
       - Gap-Fill Method: data_v1_gapfill_method.md
       - Fit Report: data_v1_fit_report.md

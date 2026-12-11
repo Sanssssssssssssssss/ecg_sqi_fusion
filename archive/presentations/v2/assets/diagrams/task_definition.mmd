@@ -1,0 +1,9 @@
+flowchart LR
+    A["Input<br/>noisy ECG only"] --> B["Denoising representation<br/>learn where noise is<br/>and how to remove it"]
+    B --> C["Output 1<br/>denoised ECG"]
+    B --> D["Output 2<br/>SQI class<br/>good / medium / bad"]
+    classDef input fill:#FFFFFF,stroke:#D9E2EA,color:#152033,stroke-width:4px;
+    classDef repr fill:#DDF3F2,stroke:#117D80,color:#152033,stroke-width:4px;
+    classDef den fill:#E5F0FB,stroke:#2266B2,color:#152033,stroke-width:4px;
+    classDef cls fill:#FFE4DF,stroke:#CC5848,color:#152033,stroke-width:4px;
+    class A input; class B repr; class C den; class D cls;

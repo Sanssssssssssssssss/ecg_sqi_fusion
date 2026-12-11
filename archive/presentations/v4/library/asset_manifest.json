@@ -1,0 +1,16 @@
+{
+  "dataset_pipeline": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\diagrams\\dataset_pipeline.png",
+  "triplet_generation": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\diagrams\\triplet_generation.png",
+  "label_rules_ladder": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\diagrams\\label_rules_ladder.png",
+  "task_definition": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\diagrams\\task_definition.png",
+  "uformer_architecture": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\diagrams\\uformer_architecture.png",
+  "training_flow": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\diagrams\\training_flow.png",
+  "results_dashboard": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\charts\\results_dashboard.png",
+  "ablation_story": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\charts\\ablation_story.png",
+  "lineage_chart": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\charts\\lineage_chart.png",
+  "baseline_comparison": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\charts\\baseline_comparison.png",
+  "external_check": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\charts\\external_check.png",
+  "denoise_gallery_01": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\ecg_galleries\\denoise_gallery_01.png",
+  "denoise_gallery_02": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\ecg_galleries\\denoise_gallery_02.png",
+  "stage1_stage2_compare": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\ecg_galleries\\stage1_stage2_compare.png"
+}

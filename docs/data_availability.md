@@ -19,6 +19,9 @@ hashes are frozen in `pretrained/inference/manifest.json` and documented in the
 [model catalogue](models.md). They are included so the Docker inference image
 can run without a separate model service.
 
+Historical research checkpoints are downloadable separately through the
+[project archive](project_archive.md).
+
 ## Licensing boundary
 
 The repository code is MIT licensed. Public datasets retain their provider

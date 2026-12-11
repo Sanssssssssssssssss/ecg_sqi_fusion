@@ -8,16 +8,14 @@ Conformers on public 12-lead Set-A and single-lead Brno University of Technology
 
 ## Submission Documents
 
-- [`Report/`](Report/) contains the complete report and final submission material.
-- [`executive summary/`](executive%20summary/) contains the separate executive summary.
+- [Final report](Report/Report.pdf)
+- [Executive summary](executive%20summary/Executive_Summary.pdf)
 
-The complete project documentation is published as a static site at
-<https://Sanssssssssssssssss.github.io/ecg_sqi_fusion/>. It includes quick
-start, Docker inference, reproduction, architecture, research notes, tests,
-the report, and the executive summary.
-
-Both directories currently contain placeholders; the final documents will be
-added before submission.
+The [documentation site](https://Sanssssssssssssssss.github.io/ecg_sqi_fusion/)
+covers the science, Docker inference, reproduction, and the Python API. See
+the [project archive](archive/README.md) for earlier experiment code, figures,
+and guidance for restoring the workspace. The thesis source is in the separate
+[private LaTeX repository](https://github.com/Sanssssssssssssssss/latexforecg).
 
 ## Fastest Inference: Docker
 

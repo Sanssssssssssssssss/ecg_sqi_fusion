@@ -1,0 +1,16 @@
+{
+  "dataset_pipeline": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\dataset_pipeline_body.png",
+  "triplet_generation": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\triplet_generation_body.png",
+  "label_rules_ladder": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\label_rules_ladder_body.png",
+  "task_definition": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\task_definition_body.png",
+  "uformer_architecture": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\uformer_architecture_body.png",
+  "training_flow": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\training_flow_body.png",
+  "results_dashboard": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\results_dashboard_body.png",
+  "ablation_story": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\ablation_story_body.png",
+  "lineage_chart": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\lineage_chart_body.png",
+  "baseline_comparison": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\baseline_comparison_body.png",
+  "external_check": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\external_check_body.png",
+  "denoise_gallery_01": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\denoise_gallery_01_body.png",
+  "denoise_gallery_02": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\denoise_gallery_02_body.png",
+  "stage1_stage2_compare": "E:\\GPTProject2\\ecg\\.workspace-archive\\root-20260924\\ecg_ppt_work_v4\\library\\figures\\slide_crops\\stage1_stage2_compare_body.png"
+}

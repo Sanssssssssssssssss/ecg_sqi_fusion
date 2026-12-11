@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+body { margin:0; width:2400px; height:1350px; background:#F5F7FA; font-family: Arial, Segoe UI, sans-serif; color:#152033; }
+.bar { position:absolute; left:0; top:0; width:2400px; height:18px; background:#117D80; }
+.wrap { padding:72px 100px 70px 100px; }
+h1 { margin:0 0 36px 0; font-size:64px; line-height:1.04; letter-spacing:0; }
+.sub { font-size:34px; color:#586477; line-height:1.25; margin-bottom:42px; }
+table { border-collapse:collapse; width:100%; table-layout:fixed; background:white; box-shadow:0 0 0 2px #D9E2EA; }
+th { background:#111B2D; color:white; font-size:34px; line-height:1.12; text-align:left; padding:26px 24px; border:2px solid #D9E2EA; }
+td { font-size:30px; line-height:1.22; padding:24px 24px; border:2px solid #D9E2EA; vertical-align:middle; }
+.good td { background:#E3F4E8; }
+.medium td { background:#FFF1CC; }
+.bad td { background:#FFE4DF; }
+.note { margin-top:32px; font-size:30px; line-height:1.2; color:#586477; }
+.kpi { display:grid; grid-template-columns: repeat(3, 1fr); gap:32px; margin-top:20px; }
+.card { border:4px solid #D9E2EA; border-radius:28px; padding:34px; background:white; min-height:185px; }
+.value { font-size:58px; font-weight:800; color:#117D80; line-height:1; margin-bottom:18px; }
+.label { font-size:29px; color:#586477; line-height:1.2; }
+</style></head><body><div class="bar"></div><div class="wrap"><h1>Backup: Label Field Reference</h1>
+<table>
+<colgroup><col style="width:18%"><col style="width:32%"><col style="width:18%"><col style="width:32%"></colgroup>
+<tr><th>Field</th><th>Meaning</th><th>Field</th><th>Meaning</th></tr>
+<tr><td><b>y_class</b></td><td>Target class: good / medium / bad</td><td><b>label_subtype</b></td><td>Rule subtype used by generator</td></tr>
+<tr><td><b>measured_snr_db</b></td><td>Measured SNR after synthesis</td><td><b>noise_kind</b></td><td>NSTDB-like source: em / ma / mix</td></tr>
+<tr><td><b>placement</b></td><td>Local noise placement strategy</td><td><b>counterfactual_group</b></td><td>Links three samples from the same clean segment</td></tr>
+<tr><td><b>qrs_nprd</b></td><td>QRS-region normalized PRD</td><td><b>tst_nprd</b></td><td>T/ST-region normalized PRD</td></tr>
+<tr><td><b>beat_corr</b></td><td>Beat morphology correlation</td><td><b>max_beat_nprd</b></td><td>Worst beat-level distortion</td></tr>
+<tr><td><b>local_mask</b></td><td>Local corruption region</td><td><b>critical_mask</b></td><td>Clinically important region mask</td></tr>
+</table>
+<div class="note">Classifier input remains noisy ECG only; these fields are for labeling, audit, or denoise evaluation.</div>
+</div></body></html>

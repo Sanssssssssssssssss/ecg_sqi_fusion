@@ -1,0 +1,94 @@
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/common.py b/src/supplemental_transformer_experiments/chapter4_evidence/common.py
+index 1c3f111..44ed00a 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/common.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/common.py
+@@ -101,6 +101,12 @@ def ensure_dirs(paths: Paths) -> None:
+         path.mkdir(parents=True, exist_ok=True)
+ 
+ 
++def figure_export_path(base: Path, fmt: str) -> Path:
++    """Return the established Chapter 4 export location for one format."""
++    suffix = fmt.lower().lstrip(".")
++    return base.with_suffix(f".{suffix}") if suffix == "png" else base.parent / suffix / f"{base.name}.{suffix}"
++
++
+ def rel(path: Path) -> str:
+     try:
+         return str(path.resolve().relative_to(ROOT.resolve()))
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/figures.py b/src/supplemental_transformer_experiments/chapter4_evidence/figures.py
+index abf2d26..85bb378 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/figures.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/figures.py
+@@ -146,6 +146,72 @@ def _sample_for_plot(df: pd.DataFrame, group_col: str, n: int = 350) -> pd.DataF
+     return pd.concat(sampled, ignore_index=True)
+ 
+ 
++def _plot_d3_distribution_axes(
++    axes: list[plt.Axes] | np.ndarray,
++    plot_df: pd.DataFrame,
++    *,
++    panels: tuple[str, str],
++    colors: dict[str, str],
++    labels: dict[str, str],
++    explained_variance_ratio: np.ndarray,
++) -> None:
++    """Canonical Figure D3 renderer extracted from the original source."""
++    for ax, panel, label in zip(axes, panels, ("a", "b")):
++        panel_df = plot_df.loc[plot_df["panel"].eq(panel)]
++        sub = _sample_for_plot(panel_df.copy(), "group", n=260)
++        for group, group_frame in sub.groupby("group"):
++            ax.scatter(
++                group_frame["PC1"],
++                group_frame["PC2"],
++                s=8,
++                alpha=0.62,
++                color=colors[group],
++                label=labels[group],
++                linewidth=0,
++            )
++        for group, group_frame in panel_df.groupby("group"):
++            _ellipse(ax, group_frame[["PC1", "PC2"]].to_numpy(), color=colors[group])
++        ax.set_xlabel(f"PC1 ({explained_variance_ratio[0] * 100:.1f}%)")
++        ax.set_ylabel(f"PC2 ({explained_variance_ratio[1] * 100:.1f}%)")
++        ax.legend(fontsize=6, loc="best")
++        _panel(ax, label)
++
++
++def _plot_d4_distribution_axes(
++    axes: list[plt.Axes] | np.ndarray,
++    plot_df: pd.DataFrame,
++    *,
++    colors: dict[str, str],
++    labels: dict[str, str] | None = None,
++) -> None:
++    """Canonical Figure D4 renderer extracted from the original source."""
++    labels = labels or {domain: domain for domain in colors}
++    for ax, cls, label in zip(axes, ("medium", "bad"), ("a", "b")):
++        cls_df = plot_df.loc[plot_df["class_name"].eq(cls)]
++        sub = _sample_for_plot(cls_df, "domain", n=360)
++        for domain, group_frame in sub.groupby("domain"):
++            ax.scatter(
++                group_frame["PC1"],
++                group_frame["PC2"],
++                s=8,
++                alpha=0.58,
++                color=colors[domain],
++                label=labels[domain],
++                linewidth=0,
++            )
++        for domain, group_frame in cls_df.groupby("domain"):
++            _ellipse(ax, group_frame[["PC1", "PC2"]].to_numpy(), color=colors[domain])
++        ax.set_xlabel("PC1")
++        ax.set_ylabel("PC2")
++        for axis_col, setter in (("PC1", ax.set_xlim), ("PC2", ax.set_ylim)):
++            lo, hi = cls_df[axis_col].quantile([0.01, 0.99]).to_numpy(dtype=float)
++            pad = max((hi - lo) * 0.12, 1e-3)
++            setter(lo - pad, hi + pad)
++        ax.text(0.02, 0.96, cls, transform=ax.transAxes, ha="left", va="top", fontsize=7)
++        ax.legend(fontsize=6, loc="best")
++        _panel(ax, label)
++
++
+ def _sqi_feature_cols(df: pd.DataFrame) -> list[str]:
+     return [c for c in df.columns if "__" in c and pd.api.types.is_numeric_dtype(df[c])]
+ 

@@ -1,0 +1,3 @@
+repo_root: E:/GPTProject2/ecg
+metrics_catalog: library/data/metrics_catalog.json
+ecg_case_manifest: library/data/ecg_case_manifest.json

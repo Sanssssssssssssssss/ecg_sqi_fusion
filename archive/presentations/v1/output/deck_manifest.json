@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-06-02T21:23:35.230Z",
+  "pptx": "E:/GPTProject2/ecg_ppt_work/output/ecg_sqi_fusion_ptb_uformer_update.pptx",
+  "slide_count": 14,
+  "slides": [
+    {
+      "index": 1,
+      "title": "ECG SQI Fusion Update"
+    },
+    {
+      "index": 2,
+      "title": "Why Rebuild a PTB SQI Dataset?"
+    },
+    {
+      "index": 3,
+      "title": "Clean Source Filtering"
+    },
+    {
+      "index": 4,
+      "title": "Lead I Segments and Split"
+    },
+    {
+      "index": 5,
+      "title": "Counterfactual Triplet Generation"
+    },
+    {
+      "index": 6,
+      "title": "Label Rules: SNR + Morphology"
+    },
+    {
+      "index": 7,
+      "title": "Dataset Audit and Boundaries"
+    },
+    {
+      "index": 8,
+      "title": "Model Task Definition"
+    },
+    {
+      "index": 9,
+      "title": "Uformer Architecture"
+    },
+    {
+      "index": 10,
+      "title": "Training and Validation Flow"
+    },
+    {
+      "index": 11,
+      "title": "Main Results"
+    },
+    {
+      "index": 12,
+      "title": "Ablation, Baseline, Takeaway"
+    },
+    {
+      "index": 13,
+      "title": "Backup: Label Field Reference"
+    },
+    {
+      "index": 14,
+      "title": "Backup: Full Ablation Table"
+    }
+  ],
+  "source_repo_read_only": "E:/GPTProject2/ecg"
+}

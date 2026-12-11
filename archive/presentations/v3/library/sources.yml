@@ -1,0 +1,24 @@
+slides:
+  - title: Thesis and key metrics
+    sources:
+      - reports/controls/e311f_ptb_sqi_three_class/summary.json
+      - reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json
+  - title: Dataset construction
+    sources:
+      - reports/ptbxl_strict_clean_filter_audit.md
+      - reports/controls/e311f_ptb_sqi_three_class/summary.json
+  - title: Mainline and ablations
+    sources:
+      - reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json
+      - reports/experiment_archive/e311_lineage_2026_06_02/metrics/uformer_king_ablation_summary_snapshot.jsonl
+      - reports/experiment_archive/e311_lineage_2026_06_02/metrics/transformer_reentry_summary_snapshot.jsonl
+      - reports/experiment_archive/e311_lineage_2026_06_02/metrics/transunet1d_summary_snapshot.jsonl
+  - title: Denoise examples
+    sources:
+      - outputs/mainline/e311_uformer_full_tokens_detach_seed0/denoise_eval/test_denoise_outputs.npz
+  - title: External benchmark
+    sources:
+      - reports/external_benchmarks/e311_realdata_2026_06_02/butqdb/frozen_probe_suite/probe_summary.json
+      - reports/external_benchmarks/e311_realdata_2026_06_02/cinc2017/frozen_probe_suite/probe_summary.json
+      - reports/external_benchmarks/e311_realdata_2026_06_02/butqdb/zero_shot_current_uformer/test_report.json
+      - reports/external_benchmarks/e311_realdata_2026_06_02/cinc2017/zero_shot_current_uformer/test_report.json

@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-06-02T22:20:54.111Z",
+  "pptx": "E:/GPTProject2/ecg_ppt_work_v3/output/ecg_sqi_fusion_ptb_uformer_update_v3_editable.pptx",
+  "slide_count": 20,
+  "slides": [
+    {
+      "index": 1,
+      "title": "ECG SQI Fusion Update",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 2,
+      "title": "Why Reconstruct PTB SQI",
+      "source": "reports/ptbxl_strict_clean_filter_audit.md"
+    },
+    {
+      "index": 3,
+      "title": "Clean-Source Filtering",
+      "source": "reports/ptbxl_strict_clean_filter_audit.md"
+    },
+    {
+      "index": 4,
+      "title": "Lead I Segment and Split",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 5,
+      "title": "Counterfactual Triplet Generation",
+      "source": "outputs/experiment/e311_morph_denoise_gap5_7_grid/data/med6p25_badgap7_badcm0p75"
+    },
+    {
+      "index": 6,
+      "title": "Label Rule Contract",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 7,
+      "title": "Dataset Audit Examples",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/denoise_eval/test_denoise_outputs.npz"
+    },
+    {
+      "index": 8,
+      "title": "Model Task Definition",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json"
+    },
+    {
+      "index": 9,
+      "title": "Why Denoise First",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json"
+    },
+    {
+      "index": 10,
+      "title": "Uformer Architecture",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/code/uformer_king_ablation_experiment_reference.py"
+    },
+    {
+      "index": 11,
+      "title": "Stage 1 / Stage 2 Training",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/train_log.json"
+    },
+    {
+      "index": 12,
+      "title": "Main Test Results",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json"
+    },
+    {
+      "index": 13,
+      "title": "Denoise Evidence Gallery",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/denoise_eval/test_denoise_outputs.npz"
+    },
+    {
+      "index": 14,
+      "title": "Harder Denoise Cases and Boundaries",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/denoise_eval/test_denoise_outputs.npz"
+    },
+    {
+      "index": 15,
+      "title": "Ablation Findings",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/uformer_king_ablation_summary_snapshot.jsonl"
+    },
+    {
+      "index": 16,
+      "title": "Experiment Storyline",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/registry.md"
+    },
+    {
+      "index": 17,
+      "title": "Backup: Label Fields",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 18,
+      "title": "Backup: Full Ablation Table",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/uformer_king_ablation_summary_snapshot.jsonl"
+    },
+    {
+      "index": 19,
+      "title": "Backup: External Benchmark Details",
+      "source": "reports/external_benchmarks/e311_realdata_2026_06_02/README.md"
+    },
+    {
+      "index": 20,
+      "title": "Backup: Source and Artifact Index",
+      "source": "E:/GPTProject2/ecg_ppt_work_v3/library/sources.yml"
+    }
+  ],
+  "library_manifest": "E:/GPTProject2/ecg_ppt_work_v3/library/library_manifest.json",
+  "editability_policy": "No full-slide raster backgrounds; images are limited to ECG cases and training/visual evidence."
+}

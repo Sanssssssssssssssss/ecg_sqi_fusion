@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-06-02T22:59:56.457Z",
+  "pptx": "E:/GPTProject2/ecg_ppt_work_v5/output/ecg_sqi_fusion_ptb_uformer_update_v5_academic_visual.pptx",
+  "slide_count": 20,
+  "slides": [
+    {
+      "index": 1,
+      "title": "Cover",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 2,
+      "title": "PTB SQI Dataset Construction",
+      "source": "reports/ptbxl_strict_clean_filter_audit.md"
+    },
+    {
+      "index": 3,
+      "title": "Counterfactual Triplet Generation",
+      "source": "outputs/experiment/e311_morph_denoise_gap5_7_grid/data/med6p25_badgap7_badcm0p75"
+    },
+    {
+      "index": 4,
+      "title": "Label Rules",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 5,
+      "title": "Task Definition",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json"
+    },
+    {
+      "index": 6,
+      "title": "Uformer Mechanism Map",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/code/uformer_king_ablation_experiment_reference.py"
+    },
+    {
+      "index": 7,
+      "title": "Two-Stage Training Evidence",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/train_log.json"
+    },
+    {
+      "index": 8,
+      "title": "Main Results Figure",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/mainline_rerun_summary.json"
+    },
+    {
+      "index": 9,
+      "title": "Baseline vs Uformer",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 10,
+      "title": "ECG Evidence Figure I",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/denoise_eval/test_denoise_outputs.npz"
+    },
+    {
+      "index": 11,
+      "title": "ECG Evidence Figure II",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/denoise_eval/test_denoise_outputs.npz"
+    },
+    {
+      "index": 12,
+      "title": "Stage 1 vs Stage 2 Evidence",
+      "source": "outputs/mainline/e311_uformer_full_tokens_detach_seed0/stage1_denoiser_pretrain/denoise_eval/test_denoise_outputs.npz"
+    },
+    {
+      "index": 13,
+      "title": "Mechanism Ablation Figure",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/uformer_king_ablation_summary_snapshot.jsonl"
+    },
+    {
+      "index": 14,
+      "title": "Experiment Lineage",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/registry.md"
+    },
+    {
+      "index": 15,
+      "title": "External Check and Limitation",
+      "source": "reports/external_benchmarks/e311_realdata_2026_06_02/README.md"
+    },
+    {
+      "index": 16,
+      "title": "Conclusion",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/registry.md"
+    },
+    {
+      "index": 17,
+      "title": "Backup Dataset Details",
+      "source": "reports/ptbxl_strict_clean_filter_audit.md"
+    },
+    {
+      "index": 18,
+      "title": "Backup Label Fields",
+      "source": "reports/controls/e311f_ptb_sqi_three_class/summary.json"
+    },
+    {
+      "index": 19,
+      "title": "Backup Full Ablation",
+      "source": "reports/experiment_archive/e311_lineage_2026_06_02/metrics/uformer_king_ablation_summary_snapshot.jsonl"
+    },
+    {
+      "index": 20,
+      "title": "Backup Source Index",
+      "source": "E:/GPTProject2/ecg_ppt_work_v5/library/sources.yml"
+    }
+  ],
+  "visual_policy": "Diagram-first deck. Body images are cropped assets, not full-slide backgrounds; titles, claims, footers, and notes are native PPT text."
+}

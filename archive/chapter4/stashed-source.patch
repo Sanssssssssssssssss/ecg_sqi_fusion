@@ -1,0 +1,523 @@
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/but_local_counterfactuals.py b/src/supplemental_transformer_experiments/chapter4_evidence/but_local_counterfactuals.py
+index ee79be4..496e325 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/but_local_counterfactuals.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/but_local_counterfactuals.py
+@@ -174,8 +174,14 @@ def _fit_sqi_context(paths: Paths, *, force: bool, device: str) -> SqiContext:
+ 
+ 
+ def _compute_sqi(record_id: str, wave: np.ndarray, y: int) -> tuple[dict[str, float], dict[str, Any]]:
+-    feat, _, qrs = but_sqi._compute_one((record_id, int(y), 0, np.asarray(wave, dtype=np.float32)))
+-    return feat, qrs
++    _, single, _, qrs = but_sqi._compute_one(
++        (record_id, int(y), 0, np.asarray(wave, dtype=np.float32))
++    )
++    feature = {
++        f"I__{name}": float(single[f"single__{name}"])
++        for name in ("iSQI", "bSQI", "pSQI", "sSQI", "kSQI", "fSQI", "basSQI")
++    }
++    return feature, qrs
+ 
+ 
+ def _normalize(feat: dict[str, Any], ctx: SqiContext) -> np.ndarray:
+@@ -531,7 +537,7 @@ def _fig_m8(paths: Paths, raw: pd.DataFrame, summary: pd.DataFrame) -> Path:
+     ax[0].set_ylabel("84-SQI distance")
+     for metric, axis, ylabel in [
+         ("mean_delta_mlp_gm_margin", ax[1], "LM-MLP delta GM margin"),
+-        ("mean_delta_conformer_medium_logit", ax[2], "Conformer delta medium logit"),
++        ("mean_delta_conformer_medium_logit", ax[2], "Full Conformer Δ medium logit"),
+     ]:
+         for kind in PERTURBATIONS:
+             sub = plot_summary.loc[plot_summary["perturbation"].eq(kind)].sort_values("severity")
+@@ -564,28 +570,48 @@ def _display_segment(x: np.ndarray, lo: int, hi: int) -> np.ndarray:
+     return np.clip(z, -1.35, 1.35)
+ 
+ 
+-def _fig_m9(paths: Paths, raw: pd.DataFrame, summary: pd.DataFrame, examples: pd.DataFrame) -> Path:
++def _fig_m9(paths: Paths, raw: pd.DataFrame, summary: pd.DataFrame, examples: pd.DataFrame | None) -> Path:
+     mpl.rcParams.update({"font.family": "sans-serif", "font.size": 7, "svg.fonttype": "none", "pdf.fonttype": 42, "axes.spines.top": False, "axes.spines.right": False})
+     raw.to_csv(paths.source_data / "fig_M9_segment_transplant_raw.csv", index=False)
+     summary.to_csv(paths.source_data / "fig_M9_segment_transplant_summary.csv", index=False)
+     fig = plt.figure(figsize=(7.4, 5.1))
+     gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1.0])
+     ax_wave = [fig.add_subplot(gs[0, i]) for i in range(3)]
+-    t = np.arange(1250) / FS
+-    wave_rows: list[dict[str, Any]] = []
+-    for axis, row in zip(ax_wave, examples.itertuples(index=False)):
+-        lo = max(0, int(row.start) - 2 * FS)
+-        hi = min(1250, int(row.stop) + 2 * FS)
+-        for name, color, yoff in [("good", "#4c78a8", 1.65), ("medium", "#c44e52", 0.0), ("transplanted", "#66a61e", -1.65)]:
+-            wave = _display_segment(getattr(row, name), lo, hi)
+-            axis.plot(t[lo:hi], wave + yoff, color=color, lw=0.7)
+-            wave_rows.extend({"pair_id": int(row.pair_id), "trace": name, "time_s": float(tt), "value": float(v)} for tt, v in zip(t[lo:hi], wave))
+-        axis.axvspan(float(row.start) / FS, float(row.stop) / FS, color="#e6ab02", alpha=0.18, lw=0)
+-        axis.set_xlim(t[lo], t[hi - 1])
+-        axis.set_ylim(-2.9, 2.9)
+-        axis.set_yticks([1.65, 0.0, -1.65], ["good", "medium", "transplant"])
+-        axis.set_xlabel("Time (s)")
+-    pd.DataFrame(wave_rows).to_csv(paths.source_data / "fig_M9_example_waves.csv", index=False)
++    wave_path = paths.source_data / "fig_M9_example_waves.csv"
++    if examples is None:
++        wave_source = pd.read_csv(wave_path)
++        pair_ids = wave_source["pair_id"].drop_duplicates().tolist()
++        for axis, pair_id in zip(ax_wave, pair_ids):
++            pair = wave_source.loc[wave_source["pair_id"].eq(pair_id)]
++            for name, color, yoff in (
++                ("good", "#4c78a8", 1.65),
++                ("medium", "#c44e52", 0.0),
++                ("transplanted", "#66a61e", -1.65),
++            ):
++                trace = pair.loc[pair["trace"].eq(name)].sort_values("time_s")
++                axis.plot(trace["time_s"], trace["value"] + yoff, color=color, lw=0.7)
++            window = raw.loc[raw["pair_id"].eq(pair_id) & raw["control"].eq("top-local")].iloc[0]
++            axis.axvspan(float(window["window_start_s"]), float(window["window_stop_s"]), color="#e6ab02", alpha=0.18, lw=0)
++            axis.set_xlim(float(pair["time_s"].min()), float(pair["time_s"].max()))
++            axis.set_ylim(-2.9, 2.9)
++            axis.set_yticks([1.65, 0.0, -1.65], ["good", "medium", "transplant"])
++            axis.set_xlabel("Time (s)")
++    else:
++        t = np.arange(1250) / FS
++        wave_rows: list[dict[str, Any]] = []
++        for axis, row in zip(ax_wave, examples.itertuples(index=False)):
++            lo = max(0, int(row.start) - 2 * FS)
++            hi = min(1250, int(row.stop) + 2 * FS)
++            for name, color, yoff in (("good", "#4c78a8", 1.65), ("medium", "#c44e52", 0.0), ("transplanted", "#66a61e", -1.65)):
++                wave = _display_segment(getattr(row, name), lo, hi)
++                axis.plot(t[lo:hi], wave + yoff, color=color, lw=0.7)
++                wave_rows.extend({"pair_id": int(row.pair_id), "trace": name, "time_s": float(tt), "value": float(v)} for tt, v in zip(t[lo:hi], wave))
++            axis.axvspan(float(row.start) / FS, float(row.stop) / FS, color="#e6ab02", alpha=0.18, lw=0)
++            axis.set_xlim(t[lo], t[hi - 1])
++            axis.set_ylim(-2.9, 2.9)
++            axis.set_yticks([1.65, 0.0, -1.65], ["good", "medium", "transplant"])
++            axis.set_xlabel("Time (s)")
++        pd.DataFrame(wave_rows).to_csv(wave_path, index=False)
+     ax_wave[0].set_ylabel("Amplitude (a.u.)")
+     ax_wave[0].text(-0.14, 1.08, "a", transform=ax_wave[0].transAxes, fontweight="bold", fontsize=9)
+ 
+@@ -601,7 +627,7 @@ def _fig_m9(paths: Paths, raw: pd.DataFrame, summary: pd.DataFrame, examples: pd
+         ax_b.bar_label(bars, fmt="%.2f", padding=2, fontsize=7)
+     ax_b.axhline(0, color="black", lw=0.8)
+     ax_b.set_xticks(xs, controls)
+-    ax_b.set_ylabel("Conformer delta medium logit")
++    ax_b.set_ylabel("Full Conformer Δ medium logit")
+     ax_b.legend(fontsize=6)
+     ax_b.text(-0.08, 1.08, "b", transform=ax_b.transAxes, fontweight="bold", fontsize=9)
+ 
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/but_time_local_transplant.py b/src/supplemental_transformer_experiments/chapter4_evidence/but_time_local_transplant.py
+index 458f1d3..875ef16 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/but_time_local_transplant.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/but_time_local_transplant.py
+@@ -328,7 +328,18 @@ def _figure(paths: Paths, summary: pd.DataFrame, ablation: pd.DataFrame) -> Path
+     x = np.arange(len(ablation))
+     vals = ablation["boundary_error_rate"].to_numpy(float)
+     axes[2].bar(x, vals, color=["#4c78a8", "#c44e52", "#8da0cb", "#bdbdbd"], width=0.72)
+-    axes[2].set_xticks(x, ablation["condition"], rotation=35, ha="right")
++    condition_labels = {
++        "full": "Full Conformer",
++        "no hi-res cross attention": "No hi-res cross attention",
++        "shuffled H": "Shuffled H",
++        "mean H": "Mean H",
++    }
++    axes[2].set_xticks(
++        x,
++        [condition_labels.get(str(value), str(value)) for value in ablation["condition"]],
++        rotation=35,
++        ha="right",
++    )
+     axes[2].set_ylabel("Boundary error rate")
+     axes[2].set_title("hi-res path ablation", fontsize=7, pad=3)
+     axes[2].set_ylim(0, max(0.12, float(vals.max()) * 1.35))
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/common.py b/src/supplemental_transformer_experiments/chapter4_evidence/common.py
+index 1c3f111..7fedb9b 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/common.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/common.py
+@@ -29,6 +29,12 @@ LEADS_12 = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5",
+ SYNTH_QUOTA = {"ptb12_morph": 211, "seta_native_morph": 153, "noise_style": 19}
+ 
+ 
++def figure_export_path(base: Path, fmt: str) -> Path:
++    """Keep PNG previews at the figure root and archive other exports by format."""
++    fmt = fmt.lstrip(".").lower()
++    return base.with_suffix(".png") if fmt == "png" else base.parent / fmt / f"{base.name}.{fmt}"
++
++
+ @dataclass(frozen=True)
+ class Paths:
+     out: Path
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/figures.py b/src/supplemental_transformer_experiments/chapter4_evidence/figures.py
+index abf2d26..3e19f82 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/figures.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/figures.py
+@@ -12,14 +12,17 @@ from matplotlib.patches import Ellipse
+ from sklearn.decomposition import PCA
+ from sklearn.preprocessing import StandardScaler
+ 
+-from .common import ROOT, Paths, dry, ensure_dirs, feature_cols, read_json
+-from .seta_sqi import arm_dir
++from .common import ROOT, Paths, dry, ensure_dirs, feature_cols, figure_export_path, read_json
+ from src.transformer_pipeline.data_v1_gapfill.common import protocol_dir, split_dir
+ 
+ BUT_ALL7_MODEL = "SQI SVM-RBF single-lead all7"
+ BUT_E31_MODEL = "E31 query-mean fused Conformer"
+ 
+ 
++def arm_dir(paths: Paths, arm: str) -> Path:
++    return paths.seta_arms / arm
++
++
+ mpl.rcParams.update(
+     {
+         "font.family": "sans-serif",
+@@ -95,10 +98,13 @@ BUT_SHARED_PCA_FEATURES = [
+ 
+ def _save(fig: plt.Figure, base: Path) -> None:
+     base.parent.mkdir(parents=True, exist_ok=True)
+-    fig.savefig(base.with_suffix(".png"), dpi=300, bbox_inches="tight")
+-    fig.savefig(base.with_suffix(".svg"), bbox_inches="tight")
+-    fig.savefig(base.with_suffix(".pdf"), bbox_inches="tight")
+-    fig.savefig(base.with_suffix(".tiff"), dpi=600, bbox_inches="tight")
++    paths = {fmt: figure_export_path(base, fmt) for fmt in ("png", "svg", "pdf", "tiff")}
++    for path in paths.values():
++        path.parent.mkdir(parents=True, exist_ok=True)
++    fig.savefig(paths["png"], dpi=300, bbox_inches="tight")
++    fig.savefig(paths["svg"], bbox_inches="tight")
++    fig.savefig(paths["pdf"], bbox_inches="tight")
++    fig.savefig(paths["tiff"], dpi=600, bbox_inches="tight")
+     plt.close(fig)
+ 
+ 
+@@ -146,6 +152,64 @@ def _sample_for_plot(df: pd.DataFrame, group_col: str, n: int = 350) -> pd.DataF
+     return pd.concat(sampled, ignore_index=True)
+ 
+ 
++def _plot_d3_distribution_axes(
++    axes: list[plt.Axes] | np.ndarray,
++    plot_df: pd.DataFrame,
++    *,
++    panels: tuple[str, str],
++    colors: dict[str, str],
++    labels: dict[str, str],
++    explained_variance_ratio: np.ndarray,
++) -> None:
++    """Canonical Figure D3 renderer extracted from the original source."""
++    for ax, panel, label in zip(axes, panels, ("a", "b")):
++        panel_df = plot_df.loc[plot_df["panel"].eq(panel)]
++        sub = _sample_for_plot(panel_df.copy(), "group", n=260)
++        for group, g in sub.groupby("group"):
++            ax.scatter(g["PC1"], g["PC2"], s=8, alpha=0.62, color=colors[group], label=labels[group], linewidth=0)
++        for group, g in panel_df.groupby("group"):
++            _ellipse(ax, g[["PC1", "PC2"]].to_numpy(), color=colors[group])
++        ax.set_xlabel(f"PC1 ({explained_variance_ratio[0] * 100:.1f}%)")
++        ax.set_ylabel(f"PC2 ({explained_variance_ratio[1] * 100:.1f}%)")
++        ax.legend(fontsize=6, loc="best")
++        _panel(ax, label)
++
++
++def _plot_d4_distribution_axes(
++    axes: list[plt.Axes] | np.ndarray,
++    plot_df: pd.DataFrame,
++    *,
++    colors: dict[str, str],
++    labels: dict[str, str] | None = None,
++) -> None:
++    """Canonical Figure D4 renderer extracted from the original source."""
++    labels = labels or {domain: domain for domain in colors}
++    for ax, cls, label in zip(axes, ("medium", "bad"), ("a", "b")):
++        cls_df = plot_df.loc[plot_df["class_name"].eq(cls)]
++        sub = _sample_for_plot(cls_df, "domain", n=360)
++        for domain, g in sub.groupby("domain"):
++            ax.scatter(
++                g["PC1"],
++                g["PC2"],
++                s=8,
++                alpha=0.58,
++                color=colors[domain],
++                label=labels[domain],
++                linewidth=0,
++            )
++        for domain, g in cls_df.groupby("domain"):
++            _ellipse(ax, g[["PC1", "PC2"]].to_numpy(), color=colors[domain])
++        ax.set_xlabel("PC1")
++        ax.set_ylabel("PC2")
++        for axis_col, setter in (("PC1", ax.set_xlim), ("PC2", ax.set_ylim)):
++            lo, hi = cls_df[axis_col].quantile([0.01, 0.99]).to_numpy(dtype=float)
++            pad = max((hi - lo) * 0.12, 1e-3)
++            setter(lo - pad, hi + pad)
++        ax.text(0.02, 0.96, cls, transform=ax.transAxes, ha="left", va="top", fontsize=7)
++        ax.legend(fontsize=6, loc="best")
++        _panel(ax, label)
++
++
+ def _sqi_feature_cols(df: pd.DataFrame) -> list[str]:
+     return [c for c in df.columns if "__" in c and pd.api.types.is_numeric_dtype(df[c])]
+ 
+@@ -263,16 +327,14 @@ def _fig_d3_seta_ours_vs_paper(paths: Paths) -> Path:
+         "paper MA": "paper MA",
+     }
+     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1), sharex=True, sharey=True)
+-    for ax, panel, label in zip(axes, ["ours", "paper"], ["a", "b"]):
+-        sub = _sample_for_plot(plot_df.loc[plot_df["panel"].eq(panel)].copy(), "group", n=260)
+-        for group, g in sub.groupby("group"):
+-            ax.scatter(g["PC1"], g["PC2"], s=8, alpha=0.62, color=colors[group], label=labels[group], linewidth=0)
+-        for group, g in plot_df.loc[plot_df["panel"].eq(panel)].groupby("group"):
+-            _ellipse(ax, g[["PC1", "PC2"]].to_numpy(), color=colors[group])
+-        ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}%)")
+-        ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}%)")
+-        ax.legend(fontsize=6, loc="best")
+-        _panel(ax, label)
++    _plot_d3_distribution_axes(
++        axes,
++        plot_df,
++        panels=("ours", "paper"),
++        colors=colors,
++        labels=labels,
++        explained_variance_ratio=pca.explained_variance_ratio_,
++    )
+     fig.tight_layout()
+     out = paths.figures / "fig_D3_seta_ours_vs_paper_em_ma_distribution"
+     _save(fig, out)
+@@ -317,22 +379,7 @@ def _fig_d4_but_balanced_classes(paths: Paths) -> Path:
+ 
+     colors = {"original BUT": "#2b2b2b", "synthesis": "#4c78a8"}
+     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
+-    for ax, cls, label in zip(axes, ["medium", "bad"], ["a", "b"]):
+-        cls_df = plot_df.loc[plot_df["class_name"].eq(cls)]
+-        sub = _sample_for_plot(cls_df, "domain", n=360)
+-        for domain, g in sub.groupby("domain"):
+-            ax.scatter(g["PC1"], g["PC2"], s=8, alpha=0.58, color=colors[domain], label=domain, linewidth=0)
+-        for domain, g in cls_df.groupby("domain"):
+-            _ellipse(ax, g[["PC1", "PC2"]].to_numpy(), color=colors[domain])
+-        ax.set_xlabel("PC1")
+-        ax.set_ylabel("PC2")
+-        for axis_col, setter in [("PC1", ax.set_xlim), ("PC2", ax.set_ylim)]:
+-            lo, hi = cls_df[axis_col].quantile([0.01, 0.99]).to_numpy(dtype=float)
+-            pad = max((hi - lo) * 0.12, 1e-3)
+-            setter(lo - pad, hi + pad)
+-        ax.text(0.02, 0.96, cls, transform=ax.transAxes, ha="left", va="top", fontsize=7)
+-        ax.legend(fontsize=6, loc="best")
+-        _panel(ax, label)
++    _plot_d4_distribution_axes(axes, plot_df, colors=colors)
+     fig.tight_layout()
+     out = paths.figures / "fig_D4_but_medium_bad_gapfill_distribution"
+     _save(fig, out)
+@@ -356,10 +403,27 @@ def _fig_d1(paths: Paths) -> Path:
+     metrics.to_csv(paths.source_data / "fig_D1_metrics.csv", index=False)
+     transfer.to_csv(paths.source_data / "fig_D1_selected5_svm_transfer.csv", index=False)
+ 
++    display = {
++        "original unacceptable": "Native poor",
++        "native_imbalanced": "Native reference",
++        "fixed_synthetic": "Fixed synthetic",
++        "quota_draw": "Matched random",
++        "smc_gapfill": "SMC",
++        "within_original_resample": "Within-native resample",
++    }
++
+     fig, ax = plt.subplots(2, 2, figsize=(7.2, 5.4))
+     a, b, c, d = ax.ravel()
+     for group, sub in plot_df.groupby("group"):
+-        a.scatter(sub["PC1"], sub["PC2"], s=10, alpha=0.65, label=group, color=PALETTE.get(group, "#555555"), linewidth=0)
++        a.scatter(
++            sub["PC1"],
++            sub["PC2"],
++            s=10,
++            alpha=0.65,
++            label=display.get(group, group),
++            color=PALETTE.get(group, "#555555"),
++            linewidth=0,
++        )
+     a.set_xlabel("PC1")
+     a.set_ylabel("PC2")
+     a.legend(loc="best", fontsize=6)
+@@ -376,7 +440,7 @@ def _fig_d1(paths: Paths) -> Path:
+     ]:
+         b.bar_label(bars, fmt="%.2f", padding=1, fontsize=7)
+     b.set_xticks(xs)
+-    b.set_xticklabels(m.index, rotation=25, ha="right")
++    b.set_xticklabels([display.get(value, value) for value in m.index], rotation=25, ha="right")
+     b.set_ylabel("Metric value")
+     b.legend(fontsize=6)
+     _panel(b, "b")
+@@ -386,7 +450,7 @@ def _fig_d1(paths: Paths) -> Path:
+     c.set_xticks(np.arange(heat.shape[1]))
+     c.set_xticklabels(["model AUC", "poor R", "accept R"], rotation=25, ha="right")
+     c.set_yticks(np.arange(heat.shape[0]))
+-    c.set_yticklabels(heat.index)
++    c.set_yticklabels([display.get(value, value) for value in heat.index])
+     for i in range(heat.shape[0]):
+         for j in range(heat.shape[1]):
+             value = float(heat.iloc[i, j])
+@@ -394,10 +458,14 @@ def _fig_d1(paths: Paths) -> Path:
+     fig.colorbar(im, ax=c, fraction=0.046, pad=0.02)
+     _panel(c, "c")
+ 
+-    bars = d.bar(transfer["construction"], transfer["original_unacceptable_recall"], color=[PALETTE.get(x, "#777777") for x in transfer["construction"]])
++    bars = d.bar(
++        [display.get(value, value) for value in transfer["construction"]],
++        transfer["original_unacceptable_recall"],
++        color=[PALETTE.get(x, "#777777") for x in transfer["construction"]],
++    )
+     d.bar_label(bars, fmt="%.2f", padding=2, fontsize=7)
+     d.set_ylim(0, 1)
+-    d.set_ylabel("Original-unacceptable recall")
++    d.set_ylabel("Native-poor recall")
+     d.tick_params(axis="x", rotation=25)
+     _panel(d, "d")
+     fig.tight_layout()
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/run.py b/src/supplemental_transformer_experiments/chapter4_evidence/run.py
+index 11d4829..3d3364b 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/run.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/run.py
+@@ -44,10 +44,22 @@ def parse_args() -> argparse.Namespace:
+         "figures",
+         "report",
+         "audit-report",
++        "revision-smc",
++        "revision-seta",
++        "revision-but",
++        "revision-but-full",
++        "revision-but-sqi",
++        "revision-but-sensitivity",
++        "revision-but-window",
++        "revision-report",
++        "revision-pipeline",
+         "pipeline",
+     ]:
+         sp = sub.add_parser(name)
+         sp.add_argument("--run", action="store_true")
++        if name == "revision-but-window":
++            sp.add_argument("--line", choices=["legacy", "revised", "both"], default="both")
++            sp.add_argument("--stage", choices=["select", "models", "report", "all"], default="all")
+     return p.parse_args()
+ 
+ 
+@@ -68,6 +80,13 @@ def main() -> None:
+         "but-time-local-transplant",
+         "but-architecture-ablation",
+         "but-local-counterfactuals",
++        "revision-smc",
++        "revision-seta",
++        "revision-but",
++        "revision-but-full",
++        "revision-but-sensitivity",
++        "revision-but-window",
++        "revision-pipeline",
+         "pipeline",
+     }
+     if args.run and args.cmd in raw_data_commands:
+@@ -130,6 +149,24 @@ def main() -> None:
+         from . import audit_report
+ 
+         audit_report.run(paths, execute=args.run, scope=args.scope)
++    elif args.cmd.startswith("revision-"):
++        from . import revision
++
++        runners = {
++            "revision-smc": lambda: revision.run_smc(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++            "revision-seta": lambda: revision.run_seta(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++            "revision-but": lambda: revision.run_but(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++            "revision-but-full": lambda: revision.run_but_full(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++            "revision-but-sqi": lambda: revision.run_but_sqi(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++            "revision-but-sensitivity": lambda: revision.run_but_sensitivity(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++            "revision-but-window": lambda: revision.run_but_window(
++                paths, execute=args.run, force=args.force, seed=args.seed, device=args.device,
++                line=args.line, stage=args.stage,
++            ),
++            "revision-report": lambda: revision.run_report(paths, execute=args.run),
++            "revision-pipeline": lambda: revision.run_pipeline(paths, execute=args.run, force=args.force, seed=args.seed, device=args.device),
++        }
++        runners[args.cmd]()
+     elif args.cmd == "pipeline":
+         if not args.run:
+             from .common import dry
+diff --git a/src/supplemental_transformer_experiments/chapter4_evidence/seta_sqi.py b/src/supplemental_transformer_experiments/chapter4_evidence/seta_sqi.py
+index 9cfd639..e2e1c96 100644
+--- a/src/supplemental_transformer_experiments/chapter4_evidence/seta_sqi.py
++++ b/src/supplemental_transformer_experiments/chapter4_evidence/seta_sqi.py
+@@ -7,9 +7,12 @@ from typing import Any
+ 
+ import numpy as np
+ import pandas as pd
++from scipy.signal import resample_poly
+ 
+ from src.sqi_pipeline.features.make_record84 import run as record84_run
+ from src.sqi_pipeline.features.norm_record84_ks import run as norm_run
++from src.sqi_pipeline.noise.make_balanced_noisy_cases import load_clean_500_from_wfdb, read_nstdb
++from src.sqi_pipeline.noise.make_paper_aligned_balanced_cases import SplitNoiseSegmentSampler, _make_noisy_case_paper
+ from src.sqi_pipeline.qrs.run_qrs_cache import run as qrs_run
+ from src.sqi_pipeline.qrs.setup_paper_detectors import run as setup_paper_detectors
+ from src.supplemental_transformer_experiments.sqi12_gapfill import run as sqi12
+@@ -132,6 +135,74 @@ def _fixed_synthetic(protocol: pd.DataFrame, X: np.ndarray, seed: int) -> tuple[
+     return out, np.concatenate(xs, axis=0).astype(np.float32)
+ 
+ 
++def revision_fixed_generated(
++    protocol: pd.DataFrame,
++    *,
++    seed: int,
++    eligible_record_ids: set[str] | None = None,
++    n: int = 383,
++) -> tuple[pd.DataFrame, np.ndarray]:
++    """Generate the frozen -6 dB EM/MA baseline from current-split train acceptable donors."""
++    original = protocol.loc[protocol["generated"].astype(int).eq(0)].copy()
++    eligible = original.loc[original["split"].eq("train") & original["y"].astype(int).eq(1)].copy()
++    if eligible_record_ids is not None:
++        eligible = eligible.loc[eligible["record_id"].astype(str).isin({str(value) for value in eligible_record_ids})]
++    eligible = eligible.drop_duplicates("record_id").reset_index(drop=True)
++    source_n = int(np.ceil(n / 2))
++    if len(eligible) < source_n:
++        raise RuntimeError(f"fixed baseline needs {source_n} unique train-acceptable donors, found {len(eligible)}")
++
++    rng = np.random.default_rng(seed + 4401)
++    chosen = eligible.iloc[rng.choice(len(eligible), size=source_n, replace=False)].reset_index(drop=True)
++    set_a_dir = ROOT / "data" / "physionet" / "challenge-2011" / "set-a"
++    nstdb_dir = ROOT / "data" / "physionet" / "nstdb"
++    sampler = SplitNoiseSegmentSampler(
++        {noise_type: read_nstdb(noise_type, nstdb_dir) for noise_type in ("em", "ma")},
++        rng=rng,
++        stride_s=1.0,
++    )
++    rows: list[dict[str, Any]] = []
++    signals: list[np.ndarray] = []
++    for source in chosen.itertuples(index=False):
++        source_id = str(source.record_id)
++        clean = load_clean_500_from_wfdb(source_id, set_a_dir)
++        for noise_type in ("em", "ma"):
++            if len(rows) == n:
++                break
++            noise, start, region, bounds = sampler.draw_500(noise_type, "train")
++            noisy, _ = _make_noisy_case_paper(clean, noise, rng, -6.0)
++            signal = resample_poly(noisy, up=1, down=4, axis=0).astype(np.float32)
++            if signal.shape != (1250, 12):
++                raise RuntimeError(f"fixed baseline signal shape mismatch: {signal.shape}")
++            index = len(rows)
++            rows.append(
++                {
++                    "record_id": f"{source_id}__revision_fixed_{noise_type}__snr-6__seed{seed}__{index:05d}",
++                    "source_record_id": source_id,
++                    "split": "train",
++                    "quality_record": "fixed_noisy_unacceptable",
++                    "label": "unacceptable",
++                    "y": 0,
++                    "generated": 1,
++                    "candidate_type": f"fixed_{noise_type}",
++                    "donor_split": "train",
++                    "style_anchor_record_id": source_id,
++                    "noise_type": noise_type,
++                    "snr_db": -6.0,
++                    "noise_start_360": int(start),
++                    "noise_region": region,
++                    "noise_region_start_360": int(bounds[0]),
++                    "noise_region_end_360": int(bounds[1]),
++                    "revision_fixed_contract": "current train acceptable donor + NSTDB EM/MA at -6 dB",
++                }
++            )
++            signals.append(signal)
++    frame = pd.DataFrame(rows)
++    if len(frame) != n or frame["source_record_id"].nunique() != source_n or not frame["noise_region"].eq("train").all():
++        raise RuntimeError("fixed baseline generation contract failed")
++    return frame, np.stack(signals).astype(np.float32)
++
++
+ def _candidate_pool_signals(paths: Paths, seed: int, max_ptb: int) -> np.ndarray:
+     pool = pd.read_csv(paths.seta / "data" / "candidate_pool.csv")
+     pool_npz = paths.seta / "data" / "candidate_pool_signals.npz"
